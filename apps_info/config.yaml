@@ -1,0 +1,29 @@
+---
+name: Inventario de Apps
+version: "1.0.0"
+slug: apps_info
+description: >-
+  Panel con todas las Apps (add-ons) instaladas: nombre, slug, versión instalada,
+  fecha de última actualización detectada y si hay una versión nueva disponible.
+url: "https://github.com/DIAZGZA/ha_addon_apps_info"
+arch:
+  - aarch64
+  - amd64
+  - armhf
+  - armv7
+  - i386
+init: false
+boot: auto
+# Acceso al Supervisor para leer la lista de add-ons instalados (solo lectura).
+hassio_api: true
+hassio_role: manager
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:package-variant-closed
+panel_title: Inventario Apps
+options:
+  scan_interval_min: 30
+  show_stopped: true
+schema:
+  scan_interval_min: "int(5,1440)?"
+  show_stopped: "bool?"
