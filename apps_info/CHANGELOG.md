@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 - 2026-12-24
+
+### Añadido
+- **Botón «Actualizar»** en cada add-on que tenga una versión nueva: lo actualiza a la última
+  versión desde el propio panel (vía Supervisor). Pide confirmación.
+
+### Cambiado
+- El botón superior pasa a llamarse **«Refrescar»** (recarga los datos), para no confundirlo
+  con el nuevo botón de actualizar.
+- `run.sh` usa `bashio::app.version` (antes `bashio::addon.version`, ya deprecado).
+
 ## 1.0.0 - 2026-12-24
 
 ### Añadido

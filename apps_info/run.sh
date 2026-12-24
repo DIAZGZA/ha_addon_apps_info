@@ -6,7 +6,7 @@ set -e
 
 export SCAN_INTERVAL_MIN="$(bashio::config 'scan_interval_min')"
 export SHOW_STOPPED="$(bashio::config 'show_stopped')"
-export ADDON_VERSION="$(bashio::addon.version 2>/dev/null || echo '')"
+export ADDON_VERSION="$(bashio::app.version 2>/dev/null || bashio::addon.version 2>/dev/null || echo '')"
 export WEB_PORT=8099
 
 bashio::log.info "Iniciando Inventario de Apps (escaneo cada ${SCAN_INTERVAL_MIN} min)..."

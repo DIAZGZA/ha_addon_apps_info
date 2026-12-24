@@ -62,6 +62,30 @@ def sup_addons():
     return (((d or {}).get("data") or {}).get("addons") or []), None
 
 
+def _valid_slug(s) -> bool:
+    s = (s or "").strip()
+    return bool(s) and all(c in "abcdefghijklmnopqrstuvwxyz0123456789_-" for c in s)
+
+
+def sup_update(slug: str):
+    """Actualiza un add-on a su última versión vía Supervisor. Devuelve (ok, error)."""
+    if not SUPERVISOR_TOKEN:
+        return False, "No hay SUPERVISOR_TOKEN."
+    if not _valid_slug(slug):
+        return False, "slug no válido"
+    req = urllib.request.Request(SUPERVISOR + "/addons/%s/update" % slug, data=b"{}", method="POST",
+                                 headers={"Authorization": "Bearer " + SUPERVISOR_TOKEN,
+                                          "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            r.read()
+        return True, None
+    except urllib.error.HTTPError as e:
+        return False, "Supervisor HTTP %s: %s" % (e.code, e.read().decode("utf-8", "replace")[:200])
+    except Exception as e:  # noqa: BLE001
+        return False, "No se pudo actualizar: %s" % e
+
+
 def load_state() -> dict:
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
@@ -175,6 +199,27 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(INDEX_HTML.replace("__VERSION__", _html.escape(VERSION or "—")))
 
+    def do_POST(self):
+        p = self._path()
+        if not p.endswith("/update"):
+            self._send(json.dumps({"error": "not found"}), status=404, ctype="application/json")
+            return
+        length = int(self.headers.get("Content-Length", 0) or 0)
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except Exception:  # noqa: BLE001
+            self._send(json.dumps({"error": "JSON inválido"}), status=400, ctype="application/json")
+            return
+        slug = (body.get("slug") or "").strip()
+        if not _valid_slug(slug):
+            self._send(json.dumps({"error": "slug no válido"}), status=400, ctype="application/json")
+            return
+        ok, msg = sup_update(slug)
+        if ok:
+            scan()  # refresca el estado tras actualizar (anota la nueva versión y su fecha)
+        self._send(json.dumps({"ok": ok, "error": None if ok else msg}, ensure_ascii=False),
+                   status=200 if ok else 502, ctype="application/json")
+
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -223,6 +268,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
   button{background:var(--accent);color:#031018;border:0;border-radius:8px;
          padding:8px 14px;font-weight:600;cursor:pointer;}
   button:disabled{opacity:.6;cursor:default;}
+  button.up{background:var(--upd);color:#241a00;padding:4px 11px;font-size:12px;margin-left:8px;border-radius:7px;}
   input[type=search]{background:var(--card);border:1px solid var(--line);color:var(--txt);
          border-radius:8px;padding:8px 12px;min-width:200px;}
   table{width:100%;border-collapse:collapse;background:var(--card);
@@ -258,7 +304,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     <span class="chip">Total: <b id="c-total">—</b></span>
     <span class="chip upd" id="c-upd-chip">Con actualización: <b id="c-upd">—</b></span>
     <input type="search" id="q" placeholder="Filtrar por nombre o slug…">
-    <button id="refresh">Actualizar</button>
+    <button id="refresh">Refrescar</button>
     <span class="chip" id="c-when"></span>
   </div>
   <div id="out"><div class="msg">Cargando…</div></div>
@@ -297,7 +343,8 @@ function render(){
     '<th data-k="upd">Nueva versión</th><th data-k="state">Estado</th></tr></thead><tbody>';
   for(const r of rows){
     const upd=r.update
-      ? '<span class="pill upd">⬆ '+esc(r.version_latest)+'</span>'
+      ? '<span class="pill upd">⬆ '+esc(r.version_latest)+'</span>'+
+        '<button class="up" data-slug="'+esc(r.slug)+'" data-name="'+esc(r.name)+'">Actualizar</button>'
       : '<span class="pill cur">al día</span>';
     const st=r.state==='started'
       ? '<span class="pill ok">en marcha</span>'
@@ -316,15 +363,25 @@ function render(){
     const k=th.dataset.k; if(sortKey===k){sortDir*=-1;}else{sortKey=k;sortDir=(k==='upd'||k==='date')?-1:1;}
     render();
   });
+  out.querySelectorAll('button.up').forEach(b=>b.onclick=async()=>{
+    if(!confirm('¿Actualizar "'+b.dataset.name+'" a la última versión?\n\nPuede tardar un rato (descarga o compila la imagen).'))return;
+    b.disabled=true; b.textContent='Actualizando…';
+    try{
+      const r=await fetch('update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:b.dataset.slug})});
+      const j=await r.json();
+      if(j.ok){ b.textContent='✓ Actualizado'; setTimeout(load,800); }
+      else { b.disabled=false; b.textContent='Actualizar'; alert('No se pudo actualizar: '+(j.error||'error')); }
+    }catch(e){ b.disabled=false; b.textContent='Actualizar'; alert('Error de red: '+e); }
+  });
 }
 async function load(){
-  btn.disabled=true; btn.textContent='Actualizando…';
+  btn.disabled=true; btn.textContent='Refrescando…';
   try{
     const r=await fetch('data',{headers:{'Cache-Control':'no-cache'}});
     DATA=await r.json();
   }catch(e){DATA={error:'No se pudo cargar: '+e};}
   render();
-  btn.disabled=false; btn.textContent='Actualizar';
+  btn.disabled=false; btn.textContent='Refrescar';
 }
 btn.onclick=load; q.oninput=render;
 load();

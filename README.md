@@ -10,6 +10,7 @@ Add-on (App) de **Home Assistant OS** que muestra en una sola pantalla **todas l
 - 🔢 **Versión instalada**
 - 📅 **Fecha de la última actualización** (detectada por el panel)
 - ⬆️ **Si hay una versión nueva** disponible (y cuál)
+- 🔄 **Botón «Actualizar»** para subir a la última versión los add-ons que lo tengan
 - 🟢 **Estado** (en marcha / parado)
 
 Tabla ordenable (pone arriba los que tienen actualización), filtro por nombre/slug y recuento de cuántos add-ons tienen una actualización pendiente.
@@ -43,7 +44,7 @@ Déjalo instalado y con el tiempo todas las fechas serán exactas.
 
 ## Privacidad y permisos
 
-Usa el acceso al Supervisor (`hassio_api` + `hassio_role: manager`) **solo para leer** la lista de add-ons. No modifica, arranca ni para nada. No envía datos a ningún sitio.
+Usa el acceso al Supervisor (`hassio_api` + `hassio_role: manager`) para **leer** la lista de add-ons y, cuando pulsas **«Actualizar»** en una fila, para **actualizar ese add-on** a su última versión. No arranca ni para add-ons por su cuenta, y **no envía datos** a ningún sitio.
 
 ---
 

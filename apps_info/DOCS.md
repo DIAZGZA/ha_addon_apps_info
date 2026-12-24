@@ -16,7 +16,8 @@ En la tabla puedes:
 
 - **Filtrar** por nombre o slug con el buscador.
 - **Ordenar** pulsando en cualquier cabecera (Nombre, Slug, Versión, Última actualización, Nueva versión, Estado).
-- **Actualizar** los datos con el botón (también se refresca solo cada 2 min; y en segundo plano según `scan_interval_min`).
+- **Refrescar** los datos con el botón de arriba (también se recarga solo cada 2 min; y en segundo plano según `scan_interval_min`).
+- **Actualizar un add-on**: en los que tengan versión nueva aparece un botón **«Actualizar»** en la columna *Nueva versión*. Al pulsarlo (y confirmar), el add-on se actualiza a la última versión (descarga o compila la imagen; puede tardar un rato) y la tabla se refresca sola.
 
 ## Opciones
 

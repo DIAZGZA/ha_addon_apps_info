@@ -10,6 +10,7 @@ Un module complémentaire (add-on) pour **Home Assistant OS** qui affiche **tous
 - 🔢 **Version installée**
 - 📅 **Date de la dernière mise à jour** (détectée par le panneau)
 - ⬆️ **Si une nouvelle version** est disponible (et laquelle)
+- 🔄 **Bouton « Mettre à jour »** pour les add-ons ayant une nouvelle version
 - 🟢 **État** (démarré / arrêté)
 
 Tableau triable (les add-ons avec mise à jour en premier), filtre par nom/slug et compteur des mises à jour en attente.
@@ -41,7 +42,7 @@ Le Superviseur de Home Assistant **n'expose pas** de date de mise à jour par ad
 
 ## Confidentialité et autorisations
 
-Il utilise l'accès au Superviseur (`hassio_api` + `hassio_role: manager`) **en lecture seule** pour lister les add-ons. Il ne modifie, ne démarre ni n'arrête rien, et n'envoie aucune donnée.
+Il utilise l'accès au Superviseur (`hassio_api` + `hassio_role: manager`) pour **lister** les add-ons et, quand vous appuyez sur **« Mettre à jour »** sur une ligne, pour **mettre à jour cet add-on** vers sa dernière version. Il ne démarre ni n'arrête les add-ons de lui-même, et n'envoie aucune donnée.
 
 ---
 

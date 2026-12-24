@@ -10,6 +10,7 @@ A **Home Assistant OS** add-on that shows **every installed add-on** on a single
 - 🔢 **Installed version**
 - 📅 **Date of the last update** (detected by the panel)
 - ⬆️ **Whether a newer version** is available (and which one)
+- 🔄 **"Update" button** to upgrade add-ons that have a new version
 - 🟢 **State** (running / stopped)
 
 Sortable table (add-ons with an update first), name/slug filter and a counter of how many add-ons have a pending update.
@@ -43,7 +44,7 @@ Leave it installed and over time all dates will be exact.
 
 ## Privacy & permissions
 
-It uses Supervisor access (`hassio_api` + `hassio_role: manager`) **read-only** to list add-ons. It never changes, starts or stops anything, and sends no data anywhere.
+It uses Supervisor access (`hassio_api` + `hassio_role: manager`) to **list** add-ons and, when you press **"Update"** on a row, to **update that add-on** to its latest version. It does not start or stop add-ons on its own, and sends no data anywhere.
 
 ---
 

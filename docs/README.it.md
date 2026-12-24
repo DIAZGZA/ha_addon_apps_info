@@ -10,6 +10,7 @@ Un add-on per **Home Assistant OS** che mostra **tutti gli add-on installati** i
 - 🔢 **Versione installata**
 - 📅 **Data dell'ultimo aggiornamento** (rilevata dal pannello)
 - ⬆️ **Se è disponibile una nuova versione** (e quale)
+- 🔄 **Pulsante «Aggiorna»** per gli add-on che hanno una nuova versione
 - 🟢 **Stato** (in esecuzione / fermo)
 
 Tabella ordinabile (prima gli add-on con aggiornamento), filtro per nome/slug e conteggio degli aggiornamenti in sospeso.
@@ -41,7 +42,7 @@ Il Supervisor di Home Assistant **non espone** una data di aggiornamento per add
 
 ## Privacy e permessi
 
-Usa l'accesso al Supervisor (`hassio_api` + `hassio_role: manager`) **in sola lettura** per elencare gli add-on. Non modifica, avvia o ferma nulla e non invia dati.
+Usa l'accesso al Supervisor (`hassio_api` + `hassio_role: manager`) per **elencare** gli add-on e, quando premi **«Aggiorna»** su una riga, per **aggiornare quell'add-on** all'ultima versione. Non avvia né ferma add-on da solo e non invia dati.
 
 ---
 
